@@ -1,0 +1,59 @@
+{
+  "name": "@aisourceoftruth/sdk",
+  "version": "0.2.0",
+  "description": "The publisher SDK for aisourceoftruth.com. Publish, verify, and verify-batch AI provenance and verification records. Dependency-free, isomorphic (Node, browser, Workers).",
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./gate": {
+      "types": "./gate.d.ts",
+      "import": "./gate.js"
+    },
+    "./c2pa": {
+      "types": "./c2pa.d.ts",
+      "import": "./c2pa.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "gate.js",
+    "gate.d.ts",
+    "c2pa.js",
+    "c2pa.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AISourceofTruth/sdk.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://aisourceoftruth.com/publish",
+  "bugs": {
+    "url": "https://github.com/RepoOps/aisourceoftruth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "provenance",
+    "verification",
+    "registry",
+    "ai",
+    "aisot",
+    "es256",
+    "c2pa"
+  ]
+}

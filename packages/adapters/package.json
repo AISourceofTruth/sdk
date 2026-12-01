@@ -1,0 +1,44 @@
+{
+  "name": "@aisourceoftruth/adapters",
+  "version": "0.2.0",
+  "description": "Framework adapters for aisourceoftruth.com: publish a provenance record per generation (Vercel AI SDK middleware, LangChain callback).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./vercel-ai": {
+      "types": "./vercel-ai.d.ts",
+      "default": "./vercel-ai.js"
+    },
+    "./langchain": {
+      "types": "./langchain.d.ts",
+      "default": "./langchain.js"
+    }
+  },
+  "files": [
+    "vercel-ai.js",
+    "vercel-ai.d.ts",
+    "langchain.js",
+    "langchain.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@aisourceoftruth/sdk": "^0.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AISourceofTruth/sdk.git",
+    "directory": "packages/adapters"
+  },
+  "homepage": "https://aisourceoftruth.com/publish",
+  "bugs": {
+    "url": "https://github.com/RepoOps/aisourceoftruth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

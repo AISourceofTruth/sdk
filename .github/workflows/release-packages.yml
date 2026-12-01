@@ -1,0 +1,120 @@
+name: release-packages
+
+# Publishes the public client packages when a tag like `packages-v0.1.0` is
+# pushed (or by hand from the Actions tab). Operator setup, once, is in
+# docs/runbooks/release-packages.md: the npm org and NPM_TOKEN secret, and a PyPI
+# trusted publisher for this workflow. Publishing is public and cannot be undone,
+# so this never runs on an ordinary push.
+
+on:
+  push:
+    tags: ["packages-v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Pack and build only; publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install -g npm@11.11.0
+      - run: npm ci
+      # One version across every package, the tag matches it, and npm and
+      # PyPI do not have it yet. A version number can never be reused, so a
+      # release of an already-published version stops here, before either
+      # publish job starts.
+      - name: Release check (versions, tag, registries)
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          if [ -n "$TAG" ]; then
+            node scripts/check-release.mjs --registry --tag "$TAG"
+          else
+            node scripts/check-release.mjs --registry
+          fi
+
+  # Can npm publish from here: the NPM_TOKEN secret is set, npm accepts it,
+  # and the source repo is public (npm provenance). It runs in dry runs too,
+  # so a green dry run means the tag can publish to npm (LDG-1327: the 0.2.0
+  # tag stopped in the npm job after a green dry run that never asked). Both
+  # publish jobs need it, so PyPI gets nothing when npm cannot publish. It
+  # runs no install or test code, and holds the token, so it stays off the
+  # shared Railway pool that also runs pull request jobs.
+  npm-credentials:
+    runs-on: ubuntu-latest # hosted-ok: holds the npm publish token; the Railway pool also runs PR jobs
+    environment: npm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: NPM_TOKEN set, accepted by npm, and a public source repo
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: node scripts/check-release.mjs --publish
+
+  # The two publish jobs stay on GitHub-hosted runners: npm provenance refuses
+  # to sign from a self-hosted runner, and the PyPI job stays with it so a
+  # release publishes from where it always has.
+  npm:
+    needs: [checks, npm-credentials]
+    runs-on: ubuntu-latest # hosted-ok: npm provenance refuses to sign from a self-hosted runner
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm provenance: links each package to this build
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.11.0
+      - run: npm ci
+      # Order matters: the CLI and the adapters depend on the SDK.
+      - name: Publish @aisourceoftruth/sdk, @aisourceoftruth/adapters, aisot, @aisourceoftruth/verify
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          for pkg in sdk adapters cli verify; do
+            if [ "$DRY_RUN" = "true" ]; then
+              npm publish --workspace "packages/$pkg" --dry-run
+            else
+              npm publish --workspace "packages/$pkg" --provenance --access public
+            fi
+          done
+
+  pypi:
+    needs: [checks, npm-credentials]
+    runs-on: ubuntu-latest # hosted-ok: gh-action-pypi-publish is a Docker container action
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write # PyPI trusted publishing: no stored token
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build packages/python --outdir dist-python
+          python -m twine check dist-python/*
+      - name: Publish to PyPI
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-python

@@ -1,0 +1,21 @@
+{
+  // Same discipline as packages/sdk (audit M11): the adapters ship hand-written
+  // .d.ts files, so allowJs + checkJs type-checks the .js against them.
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom"],
+    "types": [],
+    "strict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@aisourceoftruth/sdk": ["../sdk/index.d.ts"]
+    }
+  },
+  "include": ["vercel-ai.js", "vercel-ai.d.ts", "langchain.js", "langchain.d.ts"]
+}

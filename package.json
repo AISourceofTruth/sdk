@@ -1,0 +1,14 @@
+{
+  "name": "aisourceoftruth-sdk",
+  "private": true,
+  "description": "Client packages for AI Source of Truth (https://aisourceoftruth.com)",
+  "workspaces": [
+    "packages/sdk",
+    "packages/adapters",
+    "packages/cli",
+    "packages/verify"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}

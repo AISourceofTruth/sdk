@@ -1,0 +1,33 @@
+{
+  "name": "@aisourceoftruth/verify",
+  "version": "0.2.0",
+  "description": "Check an aisourceoftruth.com export bundle offline: record digests, ES256 and Ed25519 signatures, RFC 6962 inclusion proofs, checkpoints and RFC 3161 timestamp imprints. No dependencies.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "./verify.mjs",
+  "exports": {
+    ".": "./verify.mjs"
+  },
+  "bin": {
+    "aisot-verify": "verify.mjs"
+  },
+  "files": [
+    "verify.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AISourceofTruth/sdk.git",
+    "directory": "packages/verify"
+  },
+  "homepage": "https://aisourceoftruth.com/spec/api",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": ["provenance", "verification", "merkle", "rfc6962", "rfc3161", "aisot"]
+}

@@ -1,0 +1,20 @@
+{
+  // Audit M11: the SDK ships a hand-written index.d.ts against index.js with no
+  // compiler check, so the one public cross-repo surface can silently drift.
+  // allowJs + checkJs type-checks the .js against its own declarations; the
+  // root tsconfig excludes packages/, so this config owns the SDK check.
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom"],
+    "types": [],
+    "strict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["index.js", "index.d.ts", "gate.js", "gate.d.ts", "c2pa.js", "c2pa.d.ts"]
+}
